@@ -1,0 +1,7 @@
+# dsh-session-workspaces
+#
+# One Host row registers the folder lifecycle and /dsh-session-workspaces.
+# client.js adds the Session workspaces settings page.
+- insert:
+    - id: dsh-session-workspaces
+      name: dsh-session-workspaces

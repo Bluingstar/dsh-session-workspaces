@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Session workspaces">
+  <defs>
+    <linearGradient id="folder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d8cff"/>
+      <stop offset="1" stop-color="#8a63ff"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#161d33"/>
+      <stop offset="1" stop-color="#0b1020"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0b1020"/>
+  <path d="M11 23.5A4.5 4.5 0 0 1 15.5 19h8.2l4.4 5.2h20.4A4.5 4.5 0 0 1 53 28.7v19.8A4.5 4.5 0 0 1 48.5 53h-33A4.5 4.5 0 0 1 11 48.5z" fill="url(#folder)"/>
+  <path d="M11 29h42" stroke="#0b1020" stroke-width="2" opacity=".28"/>
+  <text x="31" y="46" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" fill="#ffffff">01</text>
+  <circle cx="47" cy="47" r="11" fill="url(#badge)" stroke="#8a63ff" stroke-width="2"/>
+  <path d="M41.5 47h11M44 47v5.5M49 47v5.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+</svg>

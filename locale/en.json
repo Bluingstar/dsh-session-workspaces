@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Session workspaces",
+    "description": "Give every session its own dated folder in the workspace, then delete an archived session and its folder together into DeepSeek Harness internal trash — with restore.",
+    "detail": "docs/DETAIL.md"
+  }
+}
