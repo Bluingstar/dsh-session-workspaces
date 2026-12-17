@@ -550,6 +550,12 @@ test('an enabled dsh-archive-trash pauses folder creation and injection', async 
   })
 })
 
+test('client buttons use the theme foreground token instead of hard-coded white text', async () => {
+  const source = await fs.readFile(new URL('./client.js', import.meta.url), 'utf8')
+  assert.match(source, /\.sw-btn\.primary\{[^}]*color:var\(--dsw-alias-label-primary-foreground\)/)
+  assert.ok(!source.includes('color:#fff'))
+})
+
 test('the prompt text names both the workspace and the folder', () => {
   const text = __test.guidanceText({ cwd: 'D:\\work', folder: 'D:\\work\\2026-12-08-01' })
   assert.match(text, /D:\\work/)

@@ -21,9 +21,9 @@ window.__ModuleLoader__.load({
 .sw-spacer{flex:1}
 .sw-btn{appearance:none;font:inherit;font-size:12px;line-height:1;padding:7px 12px;border-radius:7px;cursor:pointer;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);transition:background .12s,border-color .12s}
 .sw-btn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary)}
-.sw-btn.primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:#fff}
+.sw-btn.primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground)}
 .sw-btn.danger{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}
-.sw-btn.danger:hover:not(:disabled){background:var(--dsw-alias-state-error-primary);color:#fff}
+.sw-btn.danger:hover:not(:disabled){background:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-label-primary-foreground)}
 .sw-btn.ghost{border-color:transparent;background:transparent;color:var(--dsw-alias-label-secondary)}
 .sw-btn.ghost:hover:not(:disabled){color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
 /* Keep disabled labels readable in dark mode instead of fading the whole button. */
