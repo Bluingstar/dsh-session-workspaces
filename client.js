@@ -21,12 +21,14 @@ window.__ModuleLoader__.load({
 .sw-spacer{flex:1}
 .sw-btn{appearance:none;font:inherit;font-size:12px;line-height:1;padding:7px 12px;border-radius:7px;cursor:pointer;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);transition:background .12s,border-color .12s}
 .sw-btn:hover:not(:disabled){border-color:var(--dsw-alias-brand-primary)}
-.sw-btn:disabled{opacity:.45;cursor:default}
 .sw-btn.primary{background:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);color:#fff}
 .sw-btn.danger{color:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary)}
 .sw-btn.danger:hover:not(:disabled){background:var(--dsw-alias-state-error-primary);color:#fff}
 .sw-btn.ghost{border-color:transparent;background:transparent;color:var(--dsw-alias-label-secondary)}
 .sw-btn.ghost:hover:not(:disabled){color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
+/* Keep disabled labels readable in dark mode instead of fading the whole button. */
+.sw-btn:disabled,.sw-btn.primary:disabled,.sw-btn.danger:disabled,.sw-btn.ghost:disabled{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1);opacity:1;cursor:default}
+.sw-btn.ghost:disabled{background:transparent;border-color:transparent}
 .sw-count{font-size:12px;color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 14%,transparent);border:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 40%,transparent);border-radius:999px;padding:4px 11px;white-space:nowrap}
 .sw-list{display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;overflow:hidden;background:var(--dsw-alias-bg-layer-1)}
 .sw-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--dsw-alias-border-l1);min-height:44px}
@@ -41,7 +43,7 @@ window.__ModuleLoader__.load({
 .sw-tag{flex:0 0 auto;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);white-space:nowrap}
 .sw-tag.ok{color:var(--dsw-alias-state-success-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 55%,transparent)}
 .sw-tag.warn{color:var(--dsw-alias-state-warn-primary);border-color:var(--dsw-alias-state-warn-primary)}
-.sw-tag.live{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent)}
+.sw-tag.running{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent)}
 .sw-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:38px 16px;text-align:center;border:1px dashed var(--dsw-alias-border-l1);border-radius:10px;color:var(--dsw-alias-label-secondary)}
 .sw-empty-emoji{font-size:26px;line-height:1}
 .sw-msg{padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.55}
@@ -102,7 +104,7 @@ window.__ModuleLoader__.load({
       emptyArchivedHint: '先在侧边栏归档一个会话，它就会出现在这里。删除时才会搬动日期文件夹。',
       emptyTrash: '回收站是空的 🧼',
       emptyTrashHint: '被删除的会话日志和日期文件夹会在这里成对出现，随时可以还原。',
-      emptyLive: '这个会话仍处于打开状态，先关闭它再删除。',
+      runningBlocked: '这个会话仍在运行，先等它结束或停止后再删除。',
       noTitle: '（未命名会话）',
       deletedAt: '删除于',
       folder: '文件夹',
@@ -110,7 +112,7 @@ window.__ModuleLoader__.load({
       folderMissing: '文件夹已被手动删除；删除会话时会静默跳过',
       folderMissingTag: '文件夹缺失',
       folderLinked: '已关联',
-      liveTag: '打开中',
+      runningTag: '运行中',
       brokenEntry: '元数据损坏',
       moved: (n) => `已移入回收站：${n} 个`,
       restored: (n) => `已还原：${n} 个`,
@@ -157,7 +159,7 @@ window.__ModuleLoader__.load({
       emptyArchivedHint: 'Archive a session from the sidebar and it will appear here. Its folder is touched only on delete.',
       emptyTrash: 'Trash is empty 🧼',
       emptyTrashHint: 'Deleted session logs and their date folders appear here together and can be restored.',
-      emptyLive: 'This session is still open. Close it before deleting.',
+      runningBlocked: 'This session is still running. Wait for it to finish or stop it before deleting.',
       noTitle: '(untitled session)',
       deletedAt: 'deleted',
       folder: 'Folder',
@@ -165,7 +167,7 @@ window.__ModuleLoader__.load({
       folderMissing: 'The folder was deleted by hand; deleting this session skips it silently',
       folderMissingTag: 'Folder missing',
       folderLinked: 'linked',
-      liveTag: 'open',
+      runningTag: 'running',
       brokenEntry: 'Broken metadata',
       moved: (n) => `Moved to trash: ${n}`,
       restored: (n) => `Restored: ${n}`,
@@ -335,7 +337,7 @@ window.__ModuleLoader__.load({
 
       const rows = tab === 'archived' ? state.archived : state.trash
       const keyOf = (row) => (tab === 'trash' ? row.entryId : row.sessionId)
-      const rowDisabled = (row) => tab === 'archived' && row.live === true
+      const rowDisabled = (row) => tab === 'archived' && row.running === true
 
       const toggle = (key) => {
         setSelected((previous) => {
@@ -560,8 +562,8 @@ window.__ModuleLoader__.load({
                       : missingFolder
                         ? h('span', { className: 'sw-tag warn', title: t('folderMissing') }, t('folderMissingTag'))
                         : h('span', { className: 'sw-tag' }, t('noFolder')),
-                    tab === 'archived' && row.live
-                      ? h('span', { className: 'sw-tag live', title: t('emptyLive') }, t('liveTag'))
+                    tab === 'archived' && row.running
+                      ? h('span', { className: 'sw-tag running', title: t('runningBlocked') }, t('runningTag'))
                       : null,
                     tab === 'trash' && row.valid === false
                       ? h('span', { className: 'sw-tag warn' }, t('brokenEntry'))

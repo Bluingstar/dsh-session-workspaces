@@ -63,6 +63,19 @@ function sessionCwd(ctx, session) {
   return session?.header?.cwd || ''
 }
 
+/**
+ * Only a running agent blocks deletion. An idle live agent can remain in the
+ * Host registry after a session was archived and the user switched away; it
+ * is not "open" in any meaningful sense and must not leave the settings row
+ * stuck on "打开中".
+ */
+function isAgentRunning(ctx, sessionId) {
+  const agents = ctx.get('agents')
+  if (!agents || typeof agents.get !== 'function') return false
+  const agent = agents.get(sessionId)
+  return agent?.status === 'running'
+}
+
 function guidanceText(folder) {
   return [
     '## Session workspace folder',
@@ -255,7 +268,6 @@ async function listArchived(ctx, paths, conflict) {
   const headers = await readSessionHeaders(ctx)
   const titles = await readTitles(ctx, archivedIds)
   const index = await loadIndex(paths)
-  const agents = ctx.get('agents')
   const items = []
   const orphans = []
 
@@ -291,7 +303,7 @@ async function listArchived(ctx, paths, conflict) {
       folderPath: folder?.folder ?? null,
       folderExists: Boolean(folder),
       linkedFolder: index.sessions[sessionId]?.folder ?? null,
-      live: Boolean(agents && typeof agents.get === 'function' && agents.get(sessionId)),
+      running: isAgentRunning(ctx, sessionId),
       bytes,
     })
   }
@@ -321,7 +333,6 @@ async function deleteSessions(ctx, paths, sessionIds) {
   const headers = await readSessionHeaders(ctx)
   const titles = await readTitles(ctx, asked)
   const index = await loadIndex(paths)
-  const agents = ctx.get('agents')
   const moved = []
   const failed = []
   let workspaceSkipped = 0
@@ -331,8 +342,8 @@ async function deleteSessions(ctx, paths, sessionIds) {
       failed.push({ sessionId, reason: 'not-archived' })
       continue
     }
-    if (agents && typeof agents.get === 'function' && agents.get(sessionId)) {
-      failed.push({ sessionId, reason: 'session-live' })
+    if (isAgentRunning(ctx, sessionId)) {
+      failed.push({ sessionId, reason: 'session-running' })
       continue
     }
     const sessionDir = sessionDirs.get(sessionId)

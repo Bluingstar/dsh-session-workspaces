@@ -65,7 +65,7 @@ function makeSession(workspace, id = 'session-test') {
   }
 }
 
-function makeHostContext({ workspace, session, archived = [], pluginManager } = {}) {
+function makeHostContext({ workspace, session, archived = [], pluginManager, agents } = {}) {
   const archivedSet = new Set(archived.map(String))
   const events = []
   const listeners = new Map()
@@ -75,7 +75,7 @@ function makeHostContext({ workspace, session, archived = [], pluginManager } = 
       get: (id) => (session && id === session.id ? session : undefined),
       list: () => [],
     },
-    agents: { get: () => undefined },
+    agents: agents ?? { get: () => undefined },
     pluginManager: pluginManager ?? { listPlugins: async () => [] },
     sessionQuery: {
       listSessions: async () => (session ? [{ header: session.header, live: false, persisted: true }] : []),
@@ -436,6 +436,57 @@ test('host refuses to delete a non-archived session', async () => {
     const result = await __test.deleteSessions(ctx, env.paths, [session.id])
     assert.equal(result.moved.length, 0)
     assert.equal(result.failed[0].reason, 'not-archived')
+  })
+})
+
+test('an idle live agent does not keep an archived session stuck on "running"', async () => {
+  await withEnv(async (env) => {
+    const session = makeSession(env.workspace, 'session-idle-agent')
+    const sessionDir = await makeSessionDir(env, session.id)
+    const folder = await ensureSessionFolder({
+      paths: env.paths,
+      cwd: env.workspace,
+      sessionId: session.id,
+      now: new Date(2026, 11, 8, 12),
+    })
+    const { ctx } = makeHostContext({
+      workspace: env.workspace,
+      session,
+      archived: [session.id],
+      agents: { get: (id) => (id === session.id ? { id, status: 'idle' } : undefined) },
+    })
+
+    const listed = await __test.listArchived(ctx, env.paths, false)
+    assert.equal(listed.items.length, 1)
+    assert.equal(listed.items[0].running, false)
+
+    const result = await __test.deleteSessions(ctx, env.paths, [session.id])
+    assert.equal(result.moved.length, 1)
+    assert.equal(result.failed.length, 0)
+    assert.equal(existsSync(sessionDir), false)
+    assert.equal(existsSync(folder.folder), false)
+  })
+})
+
+test('a running agent still blocks deleting its archived session', async () => {
+  await withEnv(async (env) => {
+    const session = makeSession(env.workspace, 'session-running-agent')
+    const sessionDir = await makeSessionDir(env, session.id)
+    const { ctx } = makeHostContext({
+      workspace: env.workspace,
+      session,
+      archived: [session.id],
+      agents: { get: (id) => (id === session.id ? { id, status: 'running' } : undefined) },
+    })
+
+    const listed = await __test.listArchived(ctx, env.paths, false)
+    assert.equal(listed.items.length, 1)
+    assert.equal(listed.items[0].running, true)
+
+    const result = await __test.deleteSessions(ctx, env.paths, [session.id])
+    assert.equal(result.moved.length, 0)
+    assert.equal(result.failed[0].reason, 'session-running')
+    assert.equal(existsSync(sessionDir), true)
   })
 })
 

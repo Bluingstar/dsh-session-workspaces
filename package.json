@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-workspaces",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Per-session date folders inside each workspace, plus a recoverable DSH-internal trash that removes the session log and its folder together.",
   "type": "module",
   "main": "index.js",
